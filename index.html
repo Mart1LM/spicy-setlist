@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f2e">
+<title>Spicy Setlist</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
+<style>
+:root{--bg:#2a0f2e;--card:#3b1a40;--line:#5a2f5f;--txt:#fff1dc;--dim:#c9a9c4;--red:#e63a2e;--gold:#f2b705}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:0 14px calc(84px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+h1{font:900 30px/1 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:-.5px;margin:18px 0 14px;color:var(--gold)}
+h1 span{color:var(--red)}
+h2{font-size:15px;margin:0 0 10px;color:var(--dim);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+button{font:inherit;color:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--line);cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.big{width:100%;padding:16px;font-weight:800;font-size:18px;background:var(--red);color:#fff;border-radius:12px}
+.big:active{transform:scale(.98)}
+.gold{background:var(--gold);color:#2a0f2e;font-weight:700}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}.row>.fit{flex:0 0 auto}
+input[type=text],input[type=password],input[type=search]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#2a0f2e;color:var(--txt);font:inherit}
+.who{font:900 40px/1.1 "Arial Black",Impact,system-ui,sans-serif;text-align:center;padding:18px 0 6px;min-height:80px;color:var(--gold);word-break:break-word}
+.who.spin{color:var(--dim)}
+.sub{text-align:center;color:var(--dim);font-size:14px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item label{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.item input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:0 0 auto}
+.item .t{overflow-wrap:anywhere}
+.off .t{color:var(--dim);text-decoration:line-through}
+.note{font-size:13px;color:var(--gold);display:block}
+.ic{padding:6px 10px;background:transparent;font-size:18px}
+.sl{counter-reset:n;margin:0;padding:0;list-style:none}
+.sl li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.sl li:last-child{border:0}
+.sl li::before{counter-increment:n;content:counter(n);font:900 20px/1.2 "Arial Black",system-ui;color:var(--red);min-width:28px}
+.sl .t{flex:1;font-weight:600}
+.stepper{display:flex;align-items:center;gap:12px;justify-content:center;margin:4px 0 12px}
+.stepper b{font:900 28px "Arial Black",system-ui;min-width:40px;text-align:center}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1d0a20;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border-radius:0;padding:12px 2px;font-size:13px;color:var(--dim)}
+nav button.on{color:var(--gold);font-weight:700;box-shadow:inset 0 3px 0 var(--red)}
+nav button span{display:block;font-size:20px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#2a0f2e;padding:10px 16px;border-radius:20px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+small{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Spicy <span>Setlist</span> 🌶️</h1>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast" role="status"></div>
+
+<script>
+const KEY='spicy-setlist-v1';
+const MUS="Ruben, Léo, Martin, Arthur, Emily, Capucine, Dionis, Mehdi, Pierre BB86, Pierre Skippy, Ariane, Célestine, Tonino, Mathieu, Paul, Estelle, Erwan";
+const SONGS="Soulfinger, Basket Case, Calif, Bubamara, That's the way, Fire, SpeedDKR, Hot Joe, Seven, Poney, Pastime, Aroun, Don't Stop, Gibbous, Move your body, Brooklyn, Drift Joe, Rasputin, Sweet Dreams, Second, Pipo, Cuzco, Newblood, Crescent, Do watcha wanna, La Musica, Bad Joe, Poupée, Backatown, Sing Sing Sing, Aperomix, Crazy, Kids, Can't take, High in Pompeii, Lone Digger, Reptilia, Peas, Senorita, Aerodynamic, Round One, Carnaval, Dueña, Moves like jagger, Diesel, Influenceur, Bella, Chatroulette, Patron";
+const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.mus)S={mus:split(MUS).map(n=>({n,p:false})),songs:split(SONGS).map(t=>({t,on:true,c:''})),n:8,who:'',sl:[],tok:'',chat:''};
+let tab='draw',q='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Sauvegarde impossible sur ce navigateur")}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
+const songOf=t=>S.songs.find(s=>s.t===t);
+
+function nav(){
+  const T=[['draw','🎲','Tirage'],['mus','🎺','Musiciens'],['songs','🎼','Répertoire'],['set','⚙️','Réglages']];
+  $('#nav').innerHTML=T.map(([k,i,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}</button>`).join('');
+}
+function render(){
+  nav();
+  const f={draw:vDraw,mus:vMus,songs:vSongs,set:vSet}[tab];
+  $('#app').innerHTML=f();
+  if(tab==='songs')$('#q').value=q;
+}
+function vDraw(){
+  const np=S.mus.filter(m=>m.p).length,ns=S.songs.filter(s=>s.on).length;
+  return `<div class="card"><h2>Qui choisit la setlist ?</h2>
+  <div class="who" id="who">${esc(S.who||'?')}</div>
+  <div class="sub">${np} musicien${np>1?'s':''} présent${np>1?'s':''}</div><br>
+  <button class="big" data-a="drawWho">Tirer un musicien</button></div>
+  <div class="card"><h2>Setlist</h2>
+  <div class="stepper"><button data-a="dec">−</button><b>${S.n}</b><button data-a="inc">+</button><small>morceaux<br>(${ns} actifs)</small></div>
+  <button class="big" data-a="drawSet">Tirer la setlist</button>
+  ${S.sl.length?`<ol class="sl" style="margin-top:14px">${S.sl.map((t,i)=>{const s=songOf(t);return `<li><div class="t">${esc(t)}${s&&s.c?`<span class="note">💬 ${esc(s.c)}</span>`:''}</div><button class="ic" data-a="re" data-i="${i}" aria-label="Changer ce morceau">🔄</button></li>`}).join('')}</ol>
+  <div class="row" style="margin-top:12px"><button class="gold" data-a="share">Partager</button><button class="gold" data-a="copy">Copier</button><button class="gold" data-a="tg">Telegram</button></div>`:''}
+  </div>`;
+}
+function vMus(){
+  return `<div class="card"><div class="row"><input type="text" id="nm" placeholder="Nouveau musicien" aria-label="Nouveau musicien"><button class="fit gold" data-a="addM">Ajouter</button></div>
+  <div class="row" style="margin:10px 0"><button data-a="allM1">Tous présents</button><button data-a="allM0">Aucun</button></div>
+  ${S.mus.map((m,i)=>`<div class="item ${m.p?'':'off'}"><label><input type="checkbox" data-a="togM" data-i="${i}" ${m.p?'checked':''}><span class="t">${esc(m.n)}</span></label><button class="ic" data-a="delM" data-i="${i}" aria-label="Supprimer ${esc(m.n)}">✕</button></div>`).join('')}</div>`;
+}
+function vSongs(){
+  return `<div class="card"><div class="row"><input type="text" id="ns" placeholder="Nouveau morceau" aria-label="Nouveau morceau"><button class="fit gold" data-a="addS">Ajouter</button></div>
+  <div class="row" style="margin:10px 0"><button data-a="allS1">Tous actifs</button><button data-a="allS0">Aucun</button></div>
+  <input type="search" id="q" placeholder="Rechercher un morceau" aria-label="Rechercher" style="margin-bottom:6px">
+  <div id="sl">${listSongs()}</div></div>`;
+}
+function listSongs(){
+  const r=S.songs.map((s,i)=>[s,i]).filter(([s])=>s.t.toLowerCase().includes(q.toLowerCase()));
+  if(!r.length)return '<small>Aucun morceau trouvé.</small>';
+  return r.map(([s,i])=>`<div class="item ${s.on?'':'off'}"><label><input type="checkbox" data-a="togS" data-i="${i}" ${s.on?'checked':''}><span class="t">${esc(s.t)}${s.c?`<span class="note">💬 ${esc(s.c)}</span>`:''}</span></label><button class="ic" data-a="cmt" data-i="${i}" aria-label="Commentaire">💬</button><button class="ic" data-a="delS" data-i="${i}" aria-label="Supprimer ${esc(s.t)}">✕</button></div>`).join('');
+}
+function vSet(){
+  return `<div class="card"><h2>Telegram (facultatif)</h2>
+  <p><small>Crée un bot avec @BotFather, ajoute-le au groupe, puis colle ici son token et l'identifiant du groupe. Ces infos restent uniquement sur ce téléphone.</small></p>
+  <input type="password" id="tok" placeholder="Token du bot" value="${esc(S.tok)}" style="margin-bottom:8px" autocomplete="off">
+  <input type="text" id="chat" placeholder="Chat ID du groupe (ex : -1001234567890)" value="${esc(S.chat)}" style="margin-bottom:10px" autocomplete="off">
+  <button class="gold" data-a="saveTg" style="width:100%">Enregistrer</button></div>
+  <div class="card"><h2>Données</h2>
+  <p><small>Tout est stocké sur ce téléphone. Exporte un fichier pour le transmettre à un autre membre.</small></p>
+  <div class="row"><button data-a="exp">Exporter</button><button data-a="imp">Importer</button></div>
+  <input type="file" id="file" accept="application/json" hidden>
+  <button data-a="reset" style="width:100%;margin-top:10px">Réinitialiser</button></div>`;
+}
+
+function msg(){
+  return `🌶️ Setlist choisie par ${S.who||'?'}\n`+S.sl.map((t,i)=>{const s=songOf(t);return `${i+1}. ${t}`+(s&&s.c?`\n    💬 ${s.c}`:'')}).join('\n');
+}
+async function sendTg(){
+  if(!S.tok||!S.chat)return toast("Configure Telegram dans Réglages");
+  try{
+    const r=await fetch(`https://api.telegram.org/bot${S.tok}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:S.chat,text:msg()})});
+    const j=await r.json();toast(j.ok?"Envoyé sur Telegram ✅":"Telegram a refusé : "+(j.description||'erreur'));
+  }catch(e){toast("Pas de réseau, envoi impossible")}
+}
+function drawWho(){
+  const p=S.mus.filter(m=>m.p);
+  if(!p.length)return toast("Coche au moins un musicien présent");
+  const w=$('#who');w.classList.add('spin');
+  const final=p[Math.floor(Math.random()*p.length)].n;
+  let k=0;const steps=18;
+  const id=setInterval(()=>{
+    k++;
+    if(k>=steps){clearInterval(id);S.who=final;save();w.classList.remove('spin');w.textContent=final;if(navigator.vibrate)navigator.vibrate(120)}
+    else w.textContent=p[Math.floor(Math.random()*p.length)].n;
+  },60+k*6);
+}
+function drawSet(){
+  const a=S.songs.filter(s=>s.on);
+  if(!a.length)return toast("Aucun morceau actif");
+  S.sl=shuffle(a).slice(0,S.n).map(s=>s.t);save();render();
+}
+function reroll(i){
+  const a=S.songs.filter(s=>s.on&&!S.sl.includes(s.t));
+  if(!a.length)return toast("Plus de morceau disponible");
+  S.sl[i]=a[Math.floor(Math.random()*a.length)].t;save();render();
+}
+
+document.addEventListener('click',async e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();return}
+  const b=e.target.closest('[data-a]');if(!b||b.type==='checkbox')return;
+  const a=b.dataset.a,i=+b.dataset.i;
+  if(a==='drawWho')drawWho();
+  else if(a==='drawSet')drawSet();
+  else if(a==='inc'){S.n=Math.min(30,S.n+1);save();render()}
+  else if(a==='dec'){S.n=Math.max(1,S.n-1);save();render()}
+  else if(a==='re')reroll(i);
+  else if(a==='copy'){try{await navigator.clipboard.writeText(msg());toast("Copié 📋")}catch(e){toast("Copie impossible")}}
+  else if(a==='share'){if(navigator.share){try{await navigator.share({text:msg()})}catch(e){}}else{try{await navigator.clipboard.writeText(msg());toast("Copié 📋")}catch(e){}}}
+  else if(a==='tg')sendTg();
+  else if(a==='addM'){const v=$('#nm').value.trim();if(!v)return;if(S.mus.some(m=>m.n.toLowerCase()===v.toLowerCase()))return toast("Ce nom existe déjà");S.mus.push({n:v,p:true});save();render()}
+  else if(a==='delM'){if(confirm(`Supprimer ${S.mus[i].n} ?`)){S.mus.splice(i,1);save();render()}}
+  else if(a==='allM1'||a==='allM0'){S.mus.forEach(m=>m.p=a==='allM1');save();render()}
+  else if(a==='addS'){const v=$('#ns').value.trim();if(!v)return;if(S.songs.some(s=>s.t.toLowerCase()===v.toLowerCase()))return toast("Ce morceau existe déjà");S.songs.push({t:v,on:true,c:''});save();render()}
+  else if(a==='delS'){if(confirm(`Supprimer « ${S.songs[i].t} » ?`)){S.sl=S.sl.filter(t=>t!==S.songs[i].t);S.songs.splice(i,1);save();render()}}
+  else if(a==='allS1'||a==='allS0'){S.songs.forEach(s=>s.on=a==='allS1');save();render()}
+  else if(a==='cmt'){const v=prompt(`Commentaire pour « ${S.songs[i].t} » (vide = effacer)`,S.songs[i].c);if(v!==null){S.songs[i].c=v.trim();save();render()}}
+  else if(a==='saveTg'){S.tok=$('#tok').value.trim();S.chat=$('#chat').value.trim();save();toast("Enregistré ✅")}
+  else if(a==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='spicy-setlist.json';l.click();URL.revokeObjectURL(u)}
+  else if(a==='imp')$('#file').click();
+  else if(a==='reset'){if(confirm("Tout remettre à zéro (musiciens, morceaux, commentaires) ?")){localStorage.removeItem(KEY);location.reload()}}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.a==='togM'){S.mus[+t.dataset.i].p=t.checked;save();t.closest('.item').classList.toggle('off',!t.checked)}
+  else if(t.dataset.a==='togS'){S.songs[+t.dataset.i].on=t.checked;save();t.closest('.item').classList.toggle('off',!t.checked)}
+  else if(t.id==='file'&&t.files[0]){
+    const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.mus||!d.songs)throw 0;S=Object.assign(S,d);save();render();toast("Import réussi ✅")}catch(x){toast("Fichier invalide")}};
+    r.readAsText(t.files[0]);
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#sl').innerHTML=listSongs()}});
+render();
+</script>
+</body>
+</html>
