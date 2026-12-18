@@ -14,15 +14,16 @@ body{padding:0 14px calc(84px + env(safe-area-inset-bottom));padding-top:env(saf
 h1{font:900 30px/1 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:-.5px;margin:18px 0 14px;color:var(--gold)}
 h1 span{color:var(--red)}
 h2{font-size:15px;margin:0 0 10px;color:var(--dim);font-weight:600}
+p{margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 button{font:inherit;color:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--line);cursor:pointer}
-button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .big{width:100%;padding:16px;font-weight:800;font-size:18px;background:var(--red);color:#fff;border-radius:12px}
 .big:active{transform:scale(.98)}
 .gold{background:var(--gold);color:#2a0f2e;font-weight:700}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}.row>.fit{flex:0 0 auto}
-input[type=text],input[type=password],input[type=search]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#2a0f2e;color:var(--txt);font:inherit}
+input[type=text],input[type=password],input[type=search],textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#2a0f2e;color:var(--txt);font:inherit}
 .who{font:900 40px/1.1 "Arial Black",Impact,system-ui,sans-serif;text-align:center;padding:18px 0 6px;min-height:80px;color:var(--gold);word-break:break-word}
 .who.spin{color:var(--dim)}
 .sub{text-align:center;color:var(--dim);font-size:14px}
@@ -32,22 +33,34 @@ input[type=text],input[type=password],input[type=search]{width:100%;padding:11px
 .item input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:0 0 auto}
 .item .t{overflow-wrap:anywhere}
 .off .t{color:var(--dim);text-decoration:line-through}
-.note{font-size:13px;color:var(--gold);display:block}
-.ic{padding:6px 10px;background:transparent;font-size:18px}
+.note{font-size:13px;color:var(--gold);display:block;font-weight:400}
+.note small{color:var(--dim)}
+.ic{padding:6px 9px;background:transparent;font-size:18px}
 .sl{counter-reset:n;margin:0;padding:0;list-style:none}
-.sl li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.sl li{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
 .sl li:last-child{border:0}
 .sl li::before{counter-increment:n;content:counter(n);font:900 20px/1.2 "Arial Black",system-ui;color:var(--red);min-width:28px}
-.sl .t{flex:1;font-weight:600}
+.sl .t{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .stepper{display:flex;align-items:center;gap:12px;justify-content:center;margin:4px 0 12px}
 .stepper b{font:900 28px "Arial Black",system-ui;min-width:40px;text-align:center}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1d0a20;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border-radius:0;padding:12px 2px;font-size:13px;color:var(--dim)}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;background:var(--bg);border:1px solid var(--line)}
+.seg button.on{background:var(--gold);color:#2a0f2e;font-weight:700;border-color:var(--gold)}
+.ghost{width:100%;background:transparent;border:1px dashed var(--line);color:var(--dim);margin-top:10px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1d0a20;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;background:none;border-radius:0;padding:12px 2px;font-size:12px;color:var(--dim)}
 nav button.on{color:var(--gold);font-weight:700;box-shadow:inset 0 3px 0 var(--red)}
 nav button span{display:block;font-size:20px}
-#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#2a0f2e;padding:10px 16px;border-radius:20px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#modal{position:fixed;inset:0;background:rgba(20,5,22,.78);display:none;align-items:flex-end;z-index:20}
+#modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:3px solid var(--red)}
+.pk{display:block;width:100%;text-align:left;margin-bottom:6px;background:var(--bg);border:1px solid var(--line)}
+.pk.off{color:var(--dim)}
+.cm{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.cm>div{flex:1;overflow-wrap:anywhere}
+.cm small,small{color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#2a0f2e;padding:10px 16px;border-radius:20px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:30}
 #toast.show{opacity:1}
-small{color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -55,145 +68,253 @@ small{color:var(--dim)}
 <h1>Spicy <span>Setlist</span> 🌶️</h1>
 <main id="app"></main>
 <nav id="nav"></nav>
+<div id="modal"></div>
 <div id="toast" role="status"></div>
 
 <script>
-const KEY='spicy-setlist-v1';
+const V='2.0';
+const KEY='spicy-setlist-v2',CK='spicy-cache-v2';
 const MUS="Ruben, Léo, Martin, Arthur, Emily, Capucine, Dionis, Mehdi, Pierre BB86, Pierre Skippy, Ariane, Célestine, Tonino, Mathieu, Paul, Estelle, Erwan";
 const SONGS="Soulfinger, Basket Case, Calif, Bubamara, That's the way, Fire, SpeedDKR, Hot Joe, Seven, Poney, Pastime, Aroun, Don't Stop, Gibbous, Move your body, Brooklyn, Drift Joe, Rasputin, Sweet Dreams, Second, Pipo, Cuzco, Newblood, Crescent, Do watcha wanna, La Musica, Bad Joe, Poupée, Backatown, Sing Sing Sing, Aperomix, Crazy, Kids, Can't take, High in Pompeii, Lone Digger, Reptilia, Peas, Senorita, Aerodynamic, Round One, Carnaval, Dueña, Moves like jagger, Diesel, Influenceur, Bella, Chatroulette, Patron";
 const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.mus)S={mus:split(MUS).map(n=>({n,p:false})),songs:split(SONGS).map(t=>({t,on:true,c:''})),n:8,who:'',sl:[],tok:'',chat:''};
-let tab='draw',q='';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Sauvegarde impossible sur ce navigateur")}};
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+const rd=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+const defD=()=>{const d={songs:{},mus:{},comments:{},history:{}};split(SONGS).forEach(t=>d.songs[slug(t)]={t});split(MUS).forEach(n=>d.mus[slug(n)]={n});return d};
+const first=rd(KEY,null)===null;
+let S=Object.assign({me:'',db:'',tok:'',chat:'',n:8,mode:'rand',off:{},pres:{},sl:[],who:'',skip:false},rd(KEY,{}));
+if(first){const o=rd('spicy-setlist-v1',{});S.tok=o.tok||'';S.chat=o.chat||''}
+let D=rd(CK,null)||defD();['songs','mus','comments','history'].forEach(k=>D[k]=D[k]||{});
+let tab='who',q='',pk={i:-1,q:''};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveD=()=>{try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
-const songOf=t=>S.songs.find(s=>s.t===t);
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 
+/* ---------- données ---------- */
+const songs=()=>Object.entries(D.songs).map(([id,s])=>({id,t:s.t})).sort((a,b)=>a.t.localeCompare(b.t,'fr'));
+const mus=()=>Object.entries(D.mus).map(([id,m])=>({id,n:m.n})).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+const cms=id=>Object.entries(D.comments[id]||{}).map(([k,c])=>({k,...c})).sort((a,b)=>b.d-a.d);
+const hist=()=>Object.values(D.history).sort((a,b)=>b.d-a.d);
+const active=id=>!S.off[id];
+const recent=()=>{const s=new Set();hist().slice(0,3).forEach(h=>Object.values(h.sl||{}).forEach(x=>s.add(x)));return s};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+
+async function rq(path,method='GET',body){
+  const r=await fetch(`${S.db.replace(/\/+$/,'')}/${path}.json`,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+async function push(path,method,body){
+  saveD();
+  if(!S.db)return;
+  try{await rq(path,method,body)}catch(e){toast("Hors ligne : modification non partagée")}
+}
+async function sync(quiet){
+  if(!S.db)return;
+  try{
+    const d=await rq('');
+    if(!d||!d.songs){await rq('songs','PUT',D.songs);await rq('mus','PUT',D.mus)}
+    else D={songs:d.songs||{},mus:d.mus||{},comments:d.comments||{},history:d.history||{}};
+    saveD();
+    if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render();
+    if(!quiet)toast("Synchronisé ✅");
+  }catch(e){if(!quiet)toast("Synchronisation impossible : vérifie le réseau et l'adresse")}
+}
+
+/* ---------- tirages ---------- */
+function pick(n,exclude=[]){
+  const age={};hist().slice(0,3).forEach((h,i)=>Object.values(h.sl||{}).forEach(id=>{if(age[id]===undefined)age[id]=i}));
+  const pool=songs().filter(s=>active(s.id)&&!exclude.includes(s.id));
+  const fresh=shuffle(pool.filter(s=>age[s.id]===undefined));
+  const old=shuffle(pool.filter(s=>age[s.id]!==undefined)).sort((a,b)=>age[b.id]-age[a.id]);
+  const all=fresh.concat(old),ids=all.slice(0,n).map(s=>s.id);
+  return {ids,recycled:Math.max(0,ids.length-fresh.length)};
+}
+function drawWho(){
+  const p=mus().filter(m=>S.pres[m.id]).map(m=>m.n);
+  if(!p.length)return toast("Coche au moins un·e musicien·ne présent·e");
+  const fin=p[Math.floor(Math.random()*p.length)];let k=0;
+  $('#who').classList.add('spin');
+  (function step(){
+    k++;const w=$('#who');
+    if(!w||k>=18){S.who=fin;save();if(w){w.classList.remove('spin');w.textContent=fin}if(navigator.vibrate)navigator.vibrate(120);return}
+    w.textContent=p[Math.floor(Math.random()*p.length)];setTimeout(step,60+k*6);
+  })();
+}
+function drawSet(){
+  const r=pick(S.n);
+  if(!r.ids.length)return toast("Aucun morceau actif dans le répertoire");
+  S.sl=r.ids;save();render();
+  if(r.ids.length<S.n)toast(`Seulement ${r.ids.length} morceaux actifs`);
+  else if(r.recycled)toast(`${r.recycled} morceau${r.recycled>1?'x':''} rejoué${r.recycled>1?'s':''} récemment, faute de choix`);
+}
+function msg(){
+  return `🌶️ Setlist de ${S.me||'?'}\n\n`+S.sl.filter(id=>D.songs[id]).map((id,i)=>`${i+1}. ${D.songs[id].t}`+cms(id).slice(0,3).map(c=>`\n    💬 ${c.t} (${c.a})`).join('')).join('\n');
+}
+async function sendTg(){
+  if(!S.sl.length)return toast("La setlist est vide");
+  if(!S.tok||!S.chat)return toast("Configure Telegram dans Réglages");
+  try{
+    const r=await fetch(`https://api.telegram.org/bot${S.tok}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:S.chat,text:msg()})});
+    const j=await r.json();
+    if(!j.ok)return toast("Telegram a refusé : "+(j.description||'erreur'));
+    const k=uid('h'),e={d:Date.now(),by:S.me,sl:[...S.sl]};D.history[k]=e;push('history/'+k,'PUT',e);
+    toast("Envoyé sur Telegram ✅");
+  }catch(e){toast("Pas de réseau, envoi impossible")}
+}
+
+/* ---------- fenêtres ---------- */
+function modal(html,closable=true){const m=$('#modal');m.innerHTML=`<div class="sheet">${html}</div>`;m.className='open';m.dataset.c=closable?'1':''}
+function closeM(){const m=$('#modal');m.className='';m.innerHTML=''}
+function openPick(i){pk={i,q:''};modal(`<h2>Choisir un morceau</h2><input type="search" id="pq" placeholder="Rechercher" aria-label="Rechercher" style="margin-bottom:8px"><div id="pl" style="max-height:52vh;overflow:auto">${pickList()}</div><button data-a="closeM" style="width:100%;margin-top:10px">Annuler</button>`)}
+function pickList(){
+  const rec=recent(),taken=S.sl.filter((_,j)=>j!==pk.i);
+  return songs().filter(s=>!taken.includes(s.id)&&s.t.toLowerCase().includes(pk.q.toLowerCase())).map(s=>`<button class="pk ${active(s.id)?'':'off'}" data-a="pick" data-id="${s.id}">${esc(s.t)}${rec.has(s.id)?' <small>⏳ joué récemment</small>':''}${active(s.id)?'':' <small>(désactivé)</small>'}</button>`).join('')||'<small>Aucun morceau.</small>';
+}
+function openCm(id){
+  modal(`<h2>${esc(D.songs[id].t)}</h2>${cms(id).map(c=>`<div class="cm"><div>${esc(c.t)} <small>— ${esc(c.a)}, ${new Date(c.d).toLocaleDateString('fr-FR')}</small></div><button class="ic" data-a="delC" data-id="${id}" data-k="${c.k}" aria-label="Supprimer le commentaire">✕</button></div>`).join('')||'<p><small>Pas encore de commentaire.</small></p>'}
+  <textarea id="cin" rows="2" placeholder="Ex : attention aux nuances sur la partie B" style="margin-top:10px"></textarea>
+  <div class="row" style="margin-top:8px"><button data-a="closeM">Fermer</button><button class="gold" data-a="addC" data-id="${id}">Ajouter</button></div>`);
+}
+function askMe(closable){
+  modal(`<h2>Qui es-tu ?</h2><p><small>Ton nom apparaîtra sur les setlists et commentaires envoyés depuis cet appareil.</small></p>${mus().map(m=>`<button class="pk" data-a="iam" data-id="${m.id}">${esc(m.n)}</button>`).join('')}
+  <div class="row" style="margin-top:10px"><input type="text" id="newme" placeholder="Absent·e de la liste ? Ton prénom" aria-label="Ton prénom"><button class="fit gold" data-a="iamNew">OK</button></div>`,closable);
+}
+function welcome(){
+  modal(`<h2>Bienvenue 🌶️</h2><p><small>Colle le lien d'invitation reçu dans le groupe pour rejoindre la fanfare. Si tu installes l'appli pour la première fois, passe cette étape.</small></p><input type="text" id="inv" placeholder="Lien d'invitation" aria-label="Lien d'invitation" style="margin-bottom:8px"><button class="big" data-a="join">Rejoindre</button><button data-a="skip" style="width:100%;margin-top:8px">Passer</button>`,false);
+}
+function boot(){
+  if(!S.db&&!S.skip&&!S.me)return welcome();
+  if(!S.me)return askMe(false);
+  closeM();
+}
+function applyInvite(str){
+  const m=String(str).match(/setup=([^&\s]+)/);if(!m)return false;
+  try{const c=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));if(!c.db)return false;S.db=c.db;S.tok=c.tok||'';S.chat=c.chat||'';save();return true}catch(e){return false}
+}
+
+/* ---------- vues ---------- */
 function nav(){
-  const T=[['draw','🎲','Tirage'],['mus','🎺','Musiciens'],['songs','🎼','Répertoire'],['set','⚙️','Réglages']];
+  const T=[['who','🎲','Qui choisit ?'],['set','🎼','Setlist'],['songs','📚','Répertoire'],['cfg','⚙️','Réglages']];
   $('#nav').innerHTML=T.map(([k,i,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}</button>`).join('');
 }
 function render(){
   nav();
-  const f={draw:vDraw,mus:vMus,songs:vSongs,set:vSet}[tab];
-  $('#app').innerHTML=f();
+  $('#app').innerHTML=({who:vWho,set:vSet,songs:vSongs,cfg:vCfg}[tab])();
   if(tab==='songs')$('#q').value=q;
 }
-function vDraw(){
-  const np=S.mus.filter(m=>m.p).length,ns=S.songs.filter(s=>s.on).length;
-  return `<div class="card"><h2>Qui choisit la setlist ?</h2>
-  <div class="who" id="who">${esc(S.who||'?')}</div>
-  <div class="sub">${np} musicien${np>1?'s':''} présent${np>1?'s':''}</div><br>
-  <button class="big" data-a="drawWho">Tirer un musicien</button></div>
-  <div class="card"><h2>Setlist</h2>
-  <div class="stepper"><button data-a="dec">−</button><b>${S.n}</b><button data-a="inc">+</button><small>morceaux<br>(${ns} actifs)</small></div>
-  <button class="big" data-a="drawSet">Tirer la setlist</button>
-  ${S.sl.length?`<ol class="sl" style="margin-top:14px">${S.sl.map((t,i)=>{const s=songOf(t);return `<li><div class="t">${esc(t)}${s&&s.c?`<span class="note">💬 ${esc(s.c)}</span>`:''}</div><button class="ic" data-a="re" data-i="${i}" aria-label="Changer ce morceau">🔄</button></li>`}).join('')}</ol>
-  <div class="row" style="margin-top:12px"><button class="gold" data-a="share">Partager</button><button class="gold" data-a="copy">Copier</button><button class="gold" data-a="tg">Telegram</button></div>`:''}
-  </div>`;
+function vWho(){
+  const np=mus().filter(m=>S.pres[m.id]).length;
+  return `<div class="card"><h2>Qui choisit la setlist ?</h2><div class="who" id="who">${esc(S.who||'?')}</div>
+  <div class="sub">${np} ${np>1?'présent·e·s':'présent·e'}</div><br><button class="big" data-a="drawWho">Tirer un·e musicien·ne</button></div>
+  <div class="card"><h2>Présent·e·s ce soir</h2><div class="row" style="margin-bottom:6px"><button data-a="allM1">Tous·tes</button><button data-a="allM0">Aucun·e</button></div>
+  ${mus().map(m=>`<div class="item ${S.pres[m.id]?'':'off'}"><label><input type="checkbox" data-a="togM" data-id="${m.id}" ${S.pres[m.id]?'checked':''}><span class="t">${esc(m.n)}</span></label></div>`).join('')}</div>`;
 }
-function vMus(){
-  return `<div class="card"><div class="row"><input type="text" id="nm" placeholder="Nouveau musicien" aria-label="Nouveau musicien"><button class="fit gold" data-a="addM">Ajouter</button></div>
-  <div class="row" style="margin:10px 0"><button data-a="allM1">Tous présents</button><button data-a="allM0">Aucun</button></div>
-  ${S.mus.map((m,i)=>`<div class="item ${m.p?'':'off'}"><label><input type="checkbox" data-a="togM" data-i="${i}" ${m.p?'checked':''}><span class="t">${esc(m.n)}</span></label><button class="ic" data-a="delM" data-i="${i}" aria-label="Supprimer ${esc(m.n)}">✕</button></div>`).join('')}</div>`;
+function vSet(){
+  S.sl=S.sl.filter(id=>D.songs[id]);
+  const rand=S.mode==='rand';
+  return `<div class="card"><div class="seg"><button data-a="mode" data-m="rand" class="${rand?'on':''}">🎲 Tirage au sort</button><button data-a="mode" data-m="manual" class="${rand?'':'on'}">✍️ À la main</button></div>
+  ${rand?`<div class="stepper"><button data-a="dec" aria-label="Moins">−</button><b>${S.n}</b><button data-a="inc" aria-label="Plus">+</button><small>morceaux</small></div><button class="big" data-a="drawSet">Tirer la setlist</button><p style="margin:10px 0 0"><small>⏳ Les morceaux des 3 dernières setlists envoyées sont évités.</small></p>`:`<small>Ajoute les morceaux un par un.</small>`}</div>
+  ${S.sl.length||!rand?`<div class="card"><h2>Setlist de ${esc(S.me||'?')}</h2>
+  <ol class="sl">${S.sl.map((id,i)=>{const c=cms(id);return `<li><div class="t">${esc(D.songs[id].t)}${c.slice(0,3).map(x=>`<span class="note">💬 ${esc(x.t)} <small>— ${esc(x.a)}</small></span>`).join('')}</div>${rand?`<button class="ic" data-a="re" data-i="${i}" aria-label="Tirer un autre morceau">🔄</button>`:''}<button class="ic" data-a="ed" data-i="${i}" aria-label="Modifier ce morceau">✏️</button><button class="ic" data-a="rm" data-i="${i}" aria-label="Retirer ce morceau">✕</button></li>`}).join('')}</ol>
+  <button class="ghost" data-a="add">+ Ajouter un morceau</button>
+  ${S.sl.length?`<div class="row" style="margin-top:14px"><button class="big" data-a="tg">Envoyer sur Telegram</button><button class="fit" data-a="copy" aria-label="Copier la setlist" style="padding:16px">📋</button></div>`:''}</div>`:''}`;
 }
 function vSongs(){
   return `<div class="card"><div class="row"><input type="text" id="ns" placeholder="Nouveau morceau" aria-label="Nouveau morceau"><button class="fit gold" data-a="addS">Ajouter</button></div>
   <div class="row" style="margin:10px 0"><button data-a="allS1">Tous actifs</button><button data-a="allS0">Aucun</button></div>
   <input type="search" id="q" placeholder="Rechercher un morceau" aria-label="Rechercher" style="margin-bottom:6px">
-  <div id="sl">${listSongs()}</div></div>`;
+  <div id="sg">${listSongs()}</div></div>`;
 }
 function listSongs(){
-  const r=S.songs.map((s,i)=>[s,i]).filter(([s])=>s.t.toLowerCase().includes(q.toLowerCase()));
+  const r=songs().filter(s=>s.t.toLowerCase().includes(q.toLowerCase()));
   if(!r.length)return '<small>Aucun morceau trouvé.</small>';
-  return r.map(([s,i])=>`<div class="item ${s.on?'':'off'}"><label><input type="checkbox" data-a="togS" data-i="${i}" ${s.on?'checked':''}><span class="t">${esc(s.t)}${s.c?`<span class="note">💬 ${esc(s.c)}</span>`:''}</span></label><button class="ic" data-a="cmt" data-i="${i}" aria-label="Commentaire">💬</button><button class="ic" data-a="delS" data-i="${i}" aria-label="Supprimer ${esc(s.t)}">✕</button></div>`).join('');
+  return r.map(s=>{const n=cms(s.id).length;return `<div class="item ${active(s.id)?'':'off'}"><label><input type="checkbox" data-a="togS" data-id="${s.id}" ${active(s.id)?'checked':''}><span class="t">${esc(s.t)}</span></label><button class="ic" data-a="cm" data-id="${s.id}" aria-label="Commentaires de ${esc(s.t)}">💬${n?' '+n:''}</button><button class="ic" data-a="delS" data-id="${s.id}" aria-label="Supprimer ${esc(s.t)}">✕</button></div>`}).join('');
 }
-function vSet(){
-  return `<div class="card"><h2>Telegram (facultatif)</h2>
-  <p><small>Crée un bot avec @BotFather, ajoute-le au groupe, puis colle ici son token et l'identifiant du groupe. Ces infos restent uniquement sur ce téléphone.</small></p>
-  <input type="password" id="tok" placeholder="Token du bot" value="${esc(S.tok)}" style="margin-bottom:8px" autocomplete="off">
+function vCfg(){
+  return `<div class="card"><h2>Cet appareil</h2><p>Tu es <b>${esc(S.me||'?')}</b></p><button data-a="chg" style="width:100%">Changer d'identité</button></div>
+  <div class="card"><h2>Partage et Telegram</h2>
+  <p><small>Base de données partagée (adresse Firebase) et bot Telegram. Ces infos restent sur cet appareil.</small></p>
+  <input type="text" id="cdb" placeholder="Adresse de la base (https://…firebasedatabase.app)" value="${esc(S.db)}" style="margin-bottom:8px" autocomplete="off">
+  <input type="password" id="tok" placeholder="Token du bot Telegram" value="${esc(S.tok)}" style="margin-bottom:8px" autocomplete="off">
   <input type="text" id="chat" placeholder="Chat ID du groupe (ex : -1001234567890)" value="${esc(S.chat)}" style="margin-bottom:10px" autocomplete="off">
-  <button class="gold" data-a="saveTg" style="width:100%">Enregistrer</button></div>
-  <div class="card"><h2>Données</h2>
-  <p><small>Tout est stocké sur ce téléphone. Exporte un fichier pour le transmettre à un autre membre.</small></p>
-  <div class="row"><button data-a="exp">Exporter</button><button data-a="imp">Importer</button></div>
-  <input type="file" id="file" accept="application/json" hidden>
-  <button data-a="reset" style="width:100%;margin-top:10px">Réinitialiser</button></div>`;
+  <button class="gold" data-a="saveCfg" style="width:100%">Enregistrer</button>
+  <div class="row" style="margin-top:8px"><button data-a="invite">🔗 Copier le lien d'invitation</button><button data-a="sync">↻ Synchroniser</button></div></div>
+  <div class="card"><h2>Musicien·ne·s de la fanfare</h2>
+  <div class="row"><input type="text" id="nm" placeholder="Nouveau·elle musicien·ne" aria-label="Nouveau musicien"><button class="fit gold" data-a="addM">Ajouter</button></div>
+  ${mus().map(m=>`<div class="item"><span class="t" style="flex:1">${esc(m.n)}</span><button class="ic" data-a="delM" data-id="${m.id}" aria-label="Supprimer ${esc(m.n)}">✕</button></div>`).join('')}</div>
+  <div class="card"><h2>Données</h2><div class="row"><button data-a="exp">Exporter une sauvegarde</button><button data-a="reset">Réinitialiser cet appareil</button></div><p style="margin-top:10px"><small>Spicy Setlist v${V}</small></p></div>`;
 }
 
-function msg(){
-  return `🌶️ Setlist choisie par ${S.who||'?'}\n`+S.sl.map((t,i)=>{const s=songOf(t);return `${i+1}. ${t}`+(s&&s.c?`\n    💬 ${s.c}`:'')}).join('\n');
-}
-async function sendTg(){
-  if(!S.tok||!S.chat)return toast("Configure Telegram dans Réglages");
-  try{
-    const r=await fetch(`https://api.telegram.org/bot${S.tok}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:S.chat,text:msg()})});
-    const j=await r.json();toast(j.ok?"Envoyé sur Telegram ✅":"Telegram a refusé : "+(j.description||'erreur'));
-  }catch(e){toast("Pas de réseau, envoi impossible")}
-}
-function drawWho(){
-  const p=S.mus.filter(m=>m.p);
-  if(!p.length)return toast("Coche au moins un musicien présent");
-  const w=$('#who');w.classList.add('spin');
-  const final=p[Math.floor(Math.random()*p.length)].n;
-  let k=0;const steps=18;
-  const id=setInterval(()=>{
-    k++;
-    if(k>=steps){clearInterval(id);S.who=final;save();w.classList.remove('spin');w.textContent=final;if(navigator.vibrate)navigator.vibrate(120)}
-    else w.textContent=p[Math.floor(Math.random()*p.length)].n;
-  },60+k*6);
-}
-function drawSet(){
-  const a=S.songs.filter(s=>s.on);
-  if(!a.length)return toast("Aucun morceau actif");
-  S.sl=shuffle(a).slice(0,S.n).map(s=>s.t);save();render();
-}
-function reroll(i){
-  const a=S.songs.filter(s=>s.on&&!S.sl.includes(s.t));
-  if(!a.length)return toast("Plus de morceau disponible");
-  S.sl[i]=a[Math.floor(Math.random()*a.length)].t;save();render();
-}
-
-document.addEventListener('click',async e=>{
-  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();return}
+/* ---------- actions ---------- */
+const A={
+  drawWho,drawSet,closeM,
+  mode(b){S.mode=b.dataset.m;save();render()},
+  inc(){S.n=Math.min(30,S.n+1);save();render()},
+  dec(){S.n=Math.max(1,S.n-1);save();render()},
+  re(b){const i=+b.dataset.i,r=pick(1,S.sl);if(!r.ids.length)return toast("Plus de morceau disponible");S.sl[i]=r.ids[0];save();render()},
+  ed(b){openPick(+b.dataset.i)},
+  add(){openPick(-1)},
+  rm(b){S.sl.splice(+b.dataset.i,1);save();render()},
+  pick(b){if(pk.i<0)S.sl.push(b.dataset.id);else S.sl[pk.i]=b.dataset.id;save();closeM();render()},
+  async copy(){try{await navigator.clipboard.writeText(msg());toast("Copié 📋")}catch(e){toast("Copie impossible")}},
+  tg:sendTg,
+  allM1(){mus().forEach(m=>S.pres[m.id]=1);save();render()},
+  allM0(){S.pres={};save();render()},
+  allS1(){S.off={};save();render()},
+  allS0(){songs().forEach(s=>S.off[s.id]=1);save();render()},
+  addM(){const v=$('#nm').value.trim();if(!v)return;const id=slug(v);if(D.mus[id])return toast("Ce nom existe déjà");D.mus[id]={n:v};push('mus/'+id,'PUT',{n:v});render()},
+  delM(b){const id=b.dataset.id;if(confirm(`Retirer ${D.mus[id].n} de la liste (pour tout le monde) ?`)){delete D.mus[id];delete S.pres[id];save();push('mus/'+id,'DELETE');render()}},
+  addS(){const v=$('#ns').value.trim();if(!v)return;const id=slug(v);if(D.songs[id])return toast("Ce morceau existe déjà");D.songs[id]={t:v};push('songs/'+id,'PUT',{t:v});render()},
+  delS(b){const id=b.dataset.id;if(confirm(`Supprimer « ${D.songs[id].t} » et ses commentaires pour tout le monde ?`)){delete D.songs[id];delete D.comments[id];S.sl=S.sl.filter(x=>x!==id);save();push('songs/'+id,'DELETE');push('comments/'+id,'DELETE');render()}},
+  cm(b){openCm(b.dataset.id)},
+  addC(b){const t=$('#cin').value.trim();if(!t)return;const id=b.dataset.id,k=uid('c'),c={a:S.me||'?',t,d:Date.now()};(D.comments[id]=D.comments[id]||{})[k]=c;push(`comments/${id}/${k}`,'PUT',c);openCm(id);render()},
+  delC(b){if(!confirm("Supprimer ce commentaire pour tout le monde ?"))return;const id=b.dataset.id,k=b.dataset.k;delete D.comments[id][k];push(`comments/${id}/${k}`,'DELETE');openCm(id);render()},
+  chg(){askMe(true)},
+  iam(b){S.me=D.mus[b.dataset.id].n;save();closeM();render()},
+  iamNew(){const v=$('#newme').value.trim();if(!v)return;const id=slug(v);if(!D.mus[id]){D.mus[id]={n:v};push('mus/'+id,'PUT',{n:v})}S.me=D.mus[id].n;save();closeM();render()},
+  async join(){if(!applyInvite($('#inv').value))return toast("Lien d'invitation invalide");await sync(true);boot();render()},
+  skip(){S.skip=true;save();boot()},
+  async saveCfg(){
+    const db=$('#cdb').value.trim();
+    if(db&&!/^https:\/\//.test(db))return toast("L'adresse doit commencer par https://");
+    S.db=db;S.tok=$('#tok').value.trim();S.chat=$('#chat').value.trim();save();
+    toast("Enregistré ✅");await sync(true);
+  },
+  async invite(){
+    if(!S.db)return toast("Renseigne d'abord l'adresse de la base");
+    const code=btoa(JSON.stringify({db:S.db,tok:S.tok,chat:S.chat})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#setup='+code);toast("Lien copié : colle-le dans le groupe 🔗")}catch(e){toast("Copie impossible")}
+  },
+  sync(){sync(false)},
+  exp(){const u=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='spicy-setlist-sauvegarde.json';l.click();URL.revokeObjectURL(u)},
+  reset(){if(confirm("Effacer les réglages de cet appareil ? Les données partagées restent en ligne.")){try{localStorage.removeItem(KEY);localStorage.removeItem(CK)}catch(e){}location.reload()}}
+};
+document.addEventListener('click',e=>{
+  const m=$('#modal');if(e.target===m&&m.dataset.c){closeM();return}
+  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
   const b=e.target.closest('[data-a]');if(!b||b.type==='checkbox')return;
-  const a=b.dataset.a,i=+b.dataset.i;
-  if(a==='drawWho')drawWho();
-  else if(a==='drawSet')drawSet();
-  else if(a==='inc'){S.n=Math.min(30,S.n+1);save();render()}
-  else if(a==='dec'){S.n=Math.max(1,S.n-1);save();render()}
-  else if(a==='re')reroll(i);
-  else if(a==='copy'){try{await navigator.clipboard.writeText(msg());toast("Copié 📋")}catch(e){toast("Copie impossible")}}
-  else if(a==='share'){if(navigator.share){try{await navigator.share({text:msg()})}catch(e){}}else{try{await navigator.clipboard.writeText(msg());toast("Copié 📋")}catch(e){}}}
-  else if(a==='tg')sendTg();
-  else if(a==='addM'){const v=$('#nm').value.trim();if(!v)return;if(S.mus.some(m=>m.n.toLowerCase()===v.toLowerCase()))return toast("Ce nom existe déjà");S.mus.push({n:v,p:true});save();render()}
-  else if(a==='delM'){if(confirm(`Supprimer ${S.mus[i].n} ?`)){S.mus.splice(i,1);save();render()}}
-  else if(a==='allM1'||a==='allM0'){S.mus.forEach(m=>m.p=a==='allM1');save();render()}
-  else if(a==='addS'){const v=$('#ns').value.trim();if(!v)return;if(S.songs.some(s=>s.t.toLowerCase()===v.toLowerCase()))return toast("Ce morceau existe déjà");S.songs.push({t:v,on:true,c:''});save();render()}
-  else if(a==='delS'){if(confirm(`Supprimer « ${S.songs[i].t} » ?`)){S.sl=S.sl.filter(t=>t!==S.songs[i].t);S.songs.splice(i,1);save();render()}}
-  else if(a==='allS1'||a==='allS0'){S.songs.forEach(s=>s.on=a==='allS1');save();render()}
-  else if(a==='cmt'){const v=prompt(`Commentaire pour « ${S.songs[i].t} » (vide = effacer)`,S.songs[i].c);if(v!==null){S.songs[i].c=v.trim();save();render()}}
-  else if(a==='saveTg'){S.tok=$('#tok').value.trim();S.chat=$('#chat').value.trim();save();toast("Enregistré ✅")}
-  else if(a==='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='spicy-setlist.json';l.click();URL.revokeObjectURL(u)}
-  else if(a==='imp')$('#file').click();
-  else if(a==='reset'){if(confirm("Tout remettre à zéro (musiciens, morceaux, commentaires) ?")){localStorage.removeItem(KEY);location.reload()}}
+  const f=A[b.dataset.a];if(f)f(b);
 });
 document.addEventListener('change',e=>{
-  const t=e.target;
-  if(t.dataset.a==='togM'){S.mus[+t.dataset.i].p=t.checked;save();t.closest('.item').classList.toggle('off',!t.checked)}
-  else if(t.dataset.a==='togS'){S.songs[+t.dataset.i].on=t.checked;save();t.closest('.item').classList.toggle('off',!t.checked)}
-  else if(t.id==='file'&&t.files[0]){
-    const r=new FileReader();
-    r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.mus||!d.songs)throw 0;S=Object.assign(S,d);save();render();toast("Import réussi ✅")}catch(x){toast("Fichier invalide")}};
-    r.readAsText(t.files[0]);
-  }
+  const t=e.target,id=t.dataset.id;
+  if(t.dataset.a==='togM'){if(t.checked)S.pres[id]=1;else delete S.pres[id];save();render()}
+  else if(t.dataset.a==='togS'){if(t.checked)delete S.off[id];else S.off[id]=1;save();t.closest('.item').classList.toggle('off',!t.checked)}
 });
-document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#sl').innerHTML=listSongs()}});
-render();
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){q=e.target.value;$('#sg').innerHTML=listSongs()}
+  else if(e.target.id==='pq'){pk.q=e.target.value;$('#pl').innerHTML=pickList()}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(true)});
+
+(async()=>{
+  if(location.hash.includes('setup=')){const ok=applyInvite(location.hash);history.replaceState(null,'',location.pathname+location.search);if(ok)toast("Invitation acceptée ✅")}
+  render();
+  await sync(true);
+  boot();
+})();
 </script>
 </body>
 </html>
