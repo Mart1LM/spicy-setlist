@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2a0f2e">
+<meta name="theme-color" content="#002f42">
 <title>Spicy Setlist</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
 <style>
-:root{--bg:#2a0f2e;--card:#3b1a40;--line:#5a2f5f;--txt:#fff1dc;--dim:#c9a9c4;--red:#e63a2e;--gold:#f2b705}
+:root{--bg:#002f42;--card:#00415a;--line:#394967;--txt:#fffaea;--dim:#a9cde0;--red:#e94f1c;--gold:#ffec00;--sun:#fbb90d;--sea:#1e71b8;--green:#14a88c;--danger:#d9231c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{padding:0 14px calc(84px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
 h1{font:900 30px/1 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:-.5px;margin:18px 0 14px;color:var(--gold)}
 h1 span{color:var(--red)}
+h1::after{content:"";display:block;height:6px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,#ffec00 0 14.3%,#fbb90d 0 28.6%,#e94f1c 0 42.9%,#d9231c 0 57.1%,#14a88c 0 71.4%,#1e71b8 0 85.7%,#394967 0)}
 h2{font-size:15px;margin:0 0 10px;color:var(--dim);font-weight:600}
 p{margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
@@ -20,38 +21,38 @@ button{font:inherit;color:inherit;border:0;border-radius:10px;padding:10px 14px;
 button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .big{width:100%;padding:16px;font-weight:800;font-size:18px;background:var(--red);color:#fff;border-radius:12px}
 .big:active{transform:scale(.98)}
-.gold{background:var(--gold);color:#2a0f2e;font-weight:700}
+.gold{background:var(--gold);color:#00415a;font-weight:700}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}.row>.fit{flex:0 0 auto}
-input[type=text],input[type=password],input[type=search],textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#2a0f2e;color:var(--txt);font:inherit}
+input[type=text],input[type=password],input[type=search],textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit}
 .who{font:900 40px/1.1 "Arial Black",Impact,system-ui,sans-serif;text-align:center;padding:18px 0 6px;min-height:80px;color:var(--gold);word-break:break-word}
 .who.spin{color:var(--dim)}
 .sub{text-align:center;color:var(--dim);font-size:14px}
 .item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
 .item:last-child{border:0}
 .item label{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
-.item input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:0 0 auto}
+.item input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex:0 0 auto}
 .item .t{overflow-wrap:anywhere}
 .off .t{color:var(--dim);text-decoration:line-through}
-.note{font-size:13px;color:var(--gold);display:block;font-weight:400}
+.note{font-size:13px;color:var(--sun);display:block;font-weight:400}
 .note small{color:var(--dim)}
 .ic{padding:6px 9px;background:transparent;font-size:18px}
 .sl{counter-reset:n;margin:0;padding:0;list-style:none}
 .sl li{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
 .sl li:last-child{border:0}
-.sl li::before{counter-increment:n;content:counter(n);font:900 20px/1.2 "Arial Black",system-ui;color:var(--red);min-width:28px}
+.sl li::before{counter-increment:n;content:counter(n);font:900 20px/1.2 "Arial Black",system-ui;color:var(--sun);min-width:28px}
 .sl .t{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .stepper{display:flex;align-items:center;gap:12px;justify-content:center;margin:4px 0 12px}
 .stepper b{font:900 28px "Arial Black",system-ui;min-width:40px;text-align:center}
 .seg{display:flex;gap:6px;margin-bottom:12px}
 .seg button{flex:1;background:var(--bg);border:1px solid var(--line)}
-.seg button.on{background:var(--gold);color:#2a0f2e;font-weight:700;border-color:var(--gold)}
+.seg button.on{background:var(--sea);color:#fff;font-weight:700;border-color:var(--sea)}
 .ghost{width:100%;background:transparent;border:1px dashed var(--line);color:var(--dim);margin-top:10px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1d0a20;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#00283a;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav button{flex:1;background:none;border-radius:0;padding:12px 2px;font-size:12px;color:var(--dim)}
 nav button.on{color:var(--gold);font-weight:700;box-shadow:inset 0 3px 0 var(--red)}
 nav button span{display:block;font-size:20px}
-#modal{position:fixed;inset:0;background:rgba(20,5,22,.78);display:none;align-items:flex-end;z-index:20}
+#modal{position:fixed;inset:0;background:rgba(0,20,30,.8);display:none;align-items:flex-end;z-index:20}
 #modal.open{display:flex}
 .sheet{background:var(--card);width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:3px solid var(--red)}
 .pk{display:block;width:100%;text-align:left;margin-bottom:6px;background:var(--bg);border:1px solid var(--line)}
@@ -59,7 +60,7 @@ nav button span{display:block;font-size:20px}
 .cm{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
 .cm>div{flex:1;overflow-wrap:anywhere}
 .cm small,small{color:var(--dim)}
-#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#2a0f2e;padding:10px 16px;border-radius:20px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:30}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#00415a;padding:10px 16px;border-radius:20px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:30}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -72,7 +73,7 @@ nav button span{display:block;font-size:20px}
 <div id="toast" role="status"></div>
 
 <script>
-const V='2.0';
+const V='2.1';
 const KEY='spicy-setlist-v2',CK='spicy-cache-v2';
 const MUS="Ruben, Léo, Martin, Arthur, Emily, Capucine, Dionis, Mehdi, Pierre BB86, Pierre Skippy, Ariane, Célestine, Tonino, Mathieu, Paul, Estelle, Erwan";
 const SONGS="Soulfinger, Basket Case, Calif, Bubamara, That's the way, Fire, SpeedDKR, Hot Joe, Seven, Poney, Pastime, Aroun, Don't Stop, Gibbous, Move your body, Brooklyn, Drift Joe, Rasputin, Sweet Dreams, Second, Pipo, Cuzco, Newblood, Crescent, Do watcha wanna, La Musica, Bad Joe, Poupée, Backatown, Sing Sing Sing, Aperomix, Crazy, Kids, Can't take, High in Pompeii, Lone Digger, Reptilia, Peas, Senorita, Aerodynamic, Round One, Carnaval, Dueña, Moves like jagger, Diesel, Influenceur, Bella, Chatroulette, Patron";
@@ -225,9 +226,11 @@ function vSet(){
 function vSongs(){
   return `<div class="card"><div class="row"><input type="text" id="ns" placeholder="Nouveau morceau" aria-label="Nouveau morceau"><button class="fit gold" data-a="addS">Ajouter</button></div>
   <div class="row" style="margin:10px 0"><button data-a="allS1">Tous actifs</button><button data-a="allS0">Aucun</button></div>
+  <div style="text-align:right;margin-bottom:4px"><small id="cnt">${cntTxt()}</small></div>
   <input type="search" id="q" placeholder="Rechercher un morceau" aria-label="Rechercher" style="margin-bottom:6px">
   <div id="sg">${listSongs()}</div></div>`;
 }
+const cntTxt=()=>{const n=songs().filter(s=>active(s.id)).length;return `${n} morceau${n>1?'x':''}`};
 function listSongs(){
   const r=songs().filter(s=>s.t.toLowerCase().includes(q.toLowerCase()));
   if(!r.length)return '<small>Aucun morceau trouvé.</small>';
@@ -301,7 +304,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target,id=t.dataset.id;
   if(t.dataset.a==='togM'){if(t.checked)S.pres[id]=1;else delete S.pres[id];save();render()}
-  else if(t.dataset.a==='togS'){if(t.checked)delete S.off[id];else S.off[id]=1;save();t.closest('.item').classList.toggle('off',!t.checked)}
+  else if(t.dataset.a==='togS'){if(t.checked)delete S.off[id];else S.off[id]=1;save();t.closest('.item').classList.toggle('off',!t.checked);$('#cnt').textContent=cntTxt()}
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){q=e.target.value;$('#sg').innerHTML=listSongs()}
