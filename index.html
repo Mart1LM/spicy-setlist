@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#002f42">
 <title>Spicy Setlist</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spicy Setlist">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#002f42;--card:#00415a;--line:#394967;--txt:#fffaea;--dim:#a9cde0;--red:#e94f1c;--gold:#ffec00;--sun:#fbb90d;--sea:#1e71b8;--green:#14a88c;--danger:#d9231c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -92,7 +98,7 @@ summary{cursor:pointer;font-weight:600}
 <div id="toast" role="status"></div>
 
 <script>
-const V='2.3';
+const V='3.0';
 const KEY='spicy-setlist-v2',CK='spicy-cache-v2';
 const MUS="Ruben, Léo, Martin, Arthur, Emily, Capucine, Dionis, Mehdi, Pierre BB86, Pierre Skippy, Ariane, Célestine, Tonino, Mathieu, Paul, Estelle, Erwan";
 const SONGS="Soulfinger, Basket Case, Calif, Bubamara, That's the way, Fire, SpeedDKR, Hot Joe, Seven, Poney, Pastime, Aroun, Don't Stop, Gibbous, Move your body, Brooklyn, Drift Joe, Rasputin, Sweet Dreams, Second, Pipo, Cuzco, Newblood, Crescent, Do watcha wanna, La Musica, Bad Joe, Poupée, Backatown, Sing Sing Sing, Aperomix, Crazy, Kids, Can't take, High in Pompeii, Lone Digger, Reptilia, Peas, Senorita, Aerodynamic, Round One, Carnaval, Dueña, Moves like jagger, Diesel, Influenceur, Bella, Chatroulette, Patron";
@@ -104,7 +110,7 @@ const first=rd(KEY,null)===null;
 let S=Object.assign({me:'',db:'',tok:'',chat:'',n:8,mode:'rand',off:{},pres:{},sl:[],who:'',skip:false,sort:'az',wt:{},wtOpen:false},rd(KEY,{}));
 if(first){const o=rd('spicy-setlist-v1',{});S.tok=o.tok||'';S.chat=o.chat||''}
 let D=rd(CK,null)||defD();['songs','mus','comments','history','tags'].forEach(k=>D[k]=D[k]||{});
-let tab='who',q='',pk={i:-1,q:''},tf='',swapSel=-1,cc={done:{},cm:false},wl=null;
+let tab='who',q='',pk={i:-1,q:''},tf='',swapSel=-1,cc={done:{},cm:false},wl=null,ip=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveD=()=>{try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -314,10 +320,16 @@ function statsHtml(){
   return `<details><summary>📊 Statistiques</summary><p style="margin-top:10px"><b>${H.length}</b> setlist${H.length>1?'s':''} envoyée${H.length>1?'s':''}</p>
   <h2>Les plus jouées</h2>${li(top,x=>`<li>${esc(x.t)} <small>× ${x.c}</small></li>`)}
   <h2>Pas jouées depuis longtemps</h2>${li(old,x=>`<li>${esc(x.t)} <small>${dt(x.l)}</small></li>`)}
-  <h2>Jamais jouées (${never.length})</h2>${never.length?`<p><small>${never.map(x=>esc(x.t)).join(', ')}</small></p>`:'<p><small>Tout le répertoire est passé au moins une fois 🎉</small></p>'}</details>`;
+  <h2>Jamais jouées (${never.length})</h2>${never.length?`<p><small>${never.map(x=>esc(x.t)).join(', ')}</small></p>`:'<p><small>Tout le répertoire est passé au moins une fois 🎉</small></p>'}<button data-a="resetStats" style="width:100%;margin-top:6px;background:var(--danger);color:#fff">Réinitialiser les statistiques</button></details>`;
+}
+const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+function installHtml(){
+  if(standalone())return '';
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
+  return `<div class="card"><h2>Installer l'application</h2>${ip?`<button class="gold" data-a="install" style="width:100%">📲 Installer sur cet appareil</button>`:`<p style="margin:0"><small>${ios?'Safari : Partager ⬆️ puis « Sur l\'écran d\'accueil ».':'Menu ⋮ du navigateur, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».'}</small></p>`}</div>`;
 }
 function vCfg(){
-  return `<div class="card"><h2>Cet appareil</h2><p>Tu es <b>${esc(S.me||'?')}</b></p><button data-a="chg" style="width:100%">Changer d'identité</button></div>
+  return `${installHtml()}<div class="card"><h2>Cet appareil</h2><p>Tu es <b>${esc(S.me||'?')}</b></p><button data-a="chg" style="width:100%">Changer d'identité</button></div>
   <div class="card"><h2>Partage et Telegram</h2>
   <p><small>Base de données partagée (adresse Firebase) et bot Telegram. Ces infos restent sur cet appareil.</small></p>
   <input type="text" id="cdb" placeholder="Adresse de la base (https://…firebasedatabase.app)" value="${esc(S.db)}" style="margin-bottom:8px" autocomplete="off">
@@ -376,6 +388,8 @@ const A={
   cx(){closeConcert()},
   ccm(){cc.cm=!cc.cm;renderConcert()},
   cdone(b){const i=+b.dataset.i;cc.done[i]=!cc.done[i];renderConcert()},
+  async install(){if(!ip)return;ip.prompt();try{await ip.userChoice}catch(e){}ip=null;render()},
+  resetStats(){if(confirm("Effacer l'historique des setlists envoyées, pour tout le monde ? Les statistiques repartent de zéro et les 3 dernières setlists ne seront plus évitées au tirage.")){D.history={};push('history','DELETE');toast("Statistiques réinitialisées");render()}},
   chg(){askMe(true)},
   iam(b){S.me=D.mus[b.dataset.id].n;save();closeM();render()},
   iamNew(){const v=$('#newme').value.trim();if(!v)return;const id=slug(v);if(!D.mus[id]){D.mus[id]={n:v};push('mus/'+id,'PUT',{n:v})}S.me=D.mus[id].n;save();closeM();render()},
@@ -422,6 +436,9 @@ document.addEventListener('toggle',e=>{if(e.target.id==='wt'){S.wtOpen=e.target.
   await sync(true);
   boot();
 })();
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(tab==='cfg')render()});
+window.addEventListener('appinstalled',()=>{ip=null;if(tab==='cfg')render()});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
