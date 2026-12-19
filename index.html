@@ -72,6 +72,14 @@ details{background:var(--bg);border:1px solid var(--line);border-radius:10px;pad
 summary{cursor:pointer;font-weight:600}
 .wrow{display:grid;grid-template-columns:minmax(70px,1fr) 1.6fr 74px;gap:8px;align-items:center;padding:6px 0}
 .wrow input{width:100%;accent-color:var(--sea)}
+#concert{position:fixed;inset:0;background:var(--bg);z-index:25;display:none;flex-direction:column;padding:env(safe-area-inset-top) 14px calc(14px + env(safe-area-inset-bottom))}
+#concert.open{display:flex}
+.cs{flex:1;overflow:auto}
+.cr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;font:800 26px/1.15 system-ui,sans-serif;overflow-wrap:anywhere}
+.cr b{font:900 22px "Arial Black",system-ui;min-width:38px;color:var(--sun)}
+.cr.next{background:var(--gold);color:#00415a;border-color:var(--gold)}
+.cr.next b{color:#00415a}
+.cr.done{opacity:.35;text-decoration:line-through}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -80,10 +88,11 @@ summary{cursor:pointer;font-weight:600}
 <main id="app"></main>
 <nav id="nav"></nav>
 <div id="modal"></div>
+<div id="concert"></div>
 <div id="toast" role="status"></div>
 
 <script>
-const V='2.2';
+const V='2.3';
 const KEY='spicy-setlist-v2',CK='spicy-cache-v2';
 const MUS="Ruben, Léo, Martin, Arthur, Emily, Capucine, Dionis, Mehdi, Pierre BB86, Pierre Skippy, Ariane, Célestine, Tonino, Mathieu, Paul, Estelle, Erwan";
 const SONGS="Soulfinger, Basket Case, Calif, Bubamara, That's the way, Fire, SpeedDKR, Hot Joe, Seven, Poney, Pastime, Aroun, Don't Stop, Gibbous, Move your body, Brooklyn, Drift Joe, Rasputin, Sweet Dreams, Second, Pipo, Cuzco, Newblood, Crescent, Do watcha wanna, La Musica, Bad Joe, Poupée, Backatown, Sing Sing Sing, Aperomix, Crazy, Kids, Can't take, High in Pompeii, Lone Digger, Reptilia, Peas, Senorita, Aerodynamic, Round One, Carnaval, Dueña, Moves like jagger, Diesel, Influenceur, Bella, Chatroulette, Patron";
@@ -95,7 +104,7 @@ const first=rd(KEY,null)===null;
 let S=Object.assign({me:'',db:'',tok:'',chat:'',n:8,mode:'rand',off:{},pres:{},sl:[],who:'',skip:false,sort:'az',wt:{},wtOpen:false},rd(KEY,{}));
 if(first){const o=rd('spicy-setlist-v1',{});S.tok=o.tok||'';S.chat=o.chat||''}
 let D=rd(CK,null)||defD();['songs','mus','comments','history','tags'].forEach(k=>D[k]=D[k]||{});
-let tab='who',q='',pk={i:-1,q:''},tf='',swapSel=-1;
+let tab='who',q='',pk={i:-1,q:''},tf='',swapSel=-1,cc={done:{},cm:false},wl=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveD=()=>{try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,10 +119,10 @@ const songs=()=>{const m=S.sort,az=(a,b)=>a.t.localeCompare(b.t,'fr');
   return Object.entries(D.songs).map(([id,s])=>({id,t:s.t,o:ordOf(id,s),g:s.g||{}})).sort((a,b)=>m==='asc'?(a.o-b.o||az(a,b)):m==='desc'?(b.o-a.o||az(a,b)):az(a,b))};
 const tags=()=>Object.entries(D.tags).map(([id,t])=>({id,n:t.n})).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
 const mus=()=>Object.entries(D.mus).map(([id,m])=>({id,n:m.n})).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
-const cms=id=>Object.entries(D.comments[id]||{}).map(([k,c])=>({k,...c})).sort((a,b)=>b.d-a.d);
+const cmsAll=id=>Object.entries(D.comments[id]||{}).map(([k,c])=>({k,...c})).sort((a,b)=>b.d-a.d);
+const cms=id=>cmsAll(id).filter(c=>!c.x);
 const hist=()=>Object.values(D.history).sort((a,b)=>b.d-a.d);
 const active=id=>!S.off[id];
-const SUG=['SZ','BAJ','Brass band','Pop','Balkans','New Orleans','Calme','Ambiance','Solo','Chant','Rock','Funk','Hip-hop','Latino','Dansant','Ouverture','Final','Fédérateur','Rapide','Difficile','Nouveau','Chorégraphie'];
 const recent=()=>{const s=new Set();hist().slice(0,3).forEach(h=>Object.values(h.sl||{}).forEach(x=>s.add(x)));return s};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 
@@ -210,9 +219,21 @@ function pickList(){
   return songs().filter(s=>!taken.includes(s.id)&&s.t.toLowerCase().includes(pk.q.toLowerCase())).map(s=>`<button class="pk ${active(s.id)?'':'off'}" data-a="pick" data-id="${s.id}">${esc(s.t)}${rec.has(s.id)?' <small>⏳ joué récemment</small>':''}${active(s.id)?'':' <small>(désactivé)</small>'}</button>`).join('')||'<small>Aucun morceau.</small>';
 }
 function openCm(id){
-  modal(`<h2>${esc(D.songs[id].t)}</h2>${cms(id).map(c=>`<div class="cm"><div>${esc(c.t)} <small>— ${esc(c.a)}, ${new Date(c.d).toLocaleDateString('fr-FR')}</small></div><button class="ic" data-a="delC" data-id="${id}" data-k="${c.k}" aria-label="Supprimer le commentaire">✕</button></div>`).join('')||'<p><small>Pas encore de commentaire.</small></p>'}
-  <textarea id="cin" rows="2" placeholder="Ex : attention aux nuances sur la partie B" style="margin-top:10px"></textarea>
-  <div class="row" style="margin-top:8px"><button data-a="closeM">Fermer</button><button class="gold" data-a="addC" data-id="${id}">Ajouter</button></div>`);
+  const L=cmsAll(id),ac=L.filter(c=>!c.x),ar=L.filter(c=>c.x),dt=c=>new Date(c.d).toLocaleDateString('fr-FR');
+  modal(`<h2>${esc(D.songs[id].t)}</h2>${ac.map(c=>`<div class="cm"><div>${esc(c.t)} <small>— ${esc(c.a)}, ${dt(c)}</small></div><button class="ic" data-a="arcC" data-id="${id}" data-k="${c.k}" aria-label="Archiver ce commentaire (résolu)">✓</button></div>`).join('')||'<p><small>Pas de commentaire en cours.</small></p>'}
+  ${ac.length?'<p style="margin-top:6px"><small>✓ archive un commentaire une fois le point corrigé.</small></p>':''}
+  <textarea id="cin" rows="2" placeholder="Ex : attention aux nuances sur la partie B" style="margin-top:6px"></textarea>
+  <div class="row" style="margin-top:8px"><button data-a="closeM">Fermer</button><button class="gold" data-a="addC" data-id="${id}">Ajouter</button></div>
+  ${ar.length?`<details style="margin-top:12px"><summary>Archivés (${ar.length})</summary>${ar.map(c=>`<div class="cm"><div><small>${esc(c.t)} — ${esc(c.a)}, ${dt(c)}</small></div><button class="ic" data-a="resC" data-id="${id}" data-k="${c.k}" aria-label="Restaurer">↩</button><button class="ic" data-a="delC" data-id="${id}" data-k="${c.k}" aria-label="Supprimer définitivement">✕</button></div>`).join('')}</details>`:''}`);
+}
+async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+function openConcert(){cc.done={};$('#concert').className='open';renderConcert();if(navigator.wakeLock)wake();else toast("Pense à désactiver la mise en veille de l'écran")}
+function closeConcert(){$('#concert').className='';$('#concert').innerHTML='';if(wl){wl.release();wl=null}}
+function renderConcert(){
+  const L=curSl(),nx=L.findIndex((id,i)=>!cc.done[i]);
+  $('#concert').innerHTML=`<div class="row" style="margin:10px 0"><div style="flex:1;font:900 20px system-ui;color:var(--gold)">${esc(S.me||'')} · ${L.length} morceaux</div><button class="fit" data-a="ccm" aria-pressed="${cc.cm}">💬 ${cc.cm?'oui':'non'}</button><button class="fit" data-a="cx" aria-label="Quitter le mode concert">✕</button></div>
+  <div class="cs">${L.map((id,i)=>`<button class="cr ${cc.done[i]?'done':i===nx?'next':''}" data-a="cdone" data-i="${i}"><b>${i+1}</b><span>${esc(D.songs[id].t)}${cc.cm?cms(id).slice(0,3).map(x=>`<small style="display:block;font:500 15px/1.3 system-ui;margin-top:2px">💬 ${esc(x.t)}</small>`).join(''):''}</span></button>`).join('')}</div>
+  <p style="margin:6px 0 0;text-align:center"><small>Touche un morceau pour le marquer comme joué.</small></p>`;
 }
 function openTg(id){
   const s=D.songs[id],g=s.g||{};
@@ -263,9 +284,9 @@ function vSet(){
   return `<div class="card"><div class="seg"><button data-a="mode" data-m="rand" class="${rand?'on':''}">🎲 Tirage au sort</button><button data-a="mode" data-m="manual" class="${rand?'':'on'}">✍️ À la main</button></div>
   ${rand?`<div class="stepper"><button data-a="dec" aria-label="Moins">−</button><b>${S.n}</b><button data-a="inc" aria-label="Plus">+</button><small>morceaux</small></div>${wtHtml()}<button class="big" data-a="drawSet">Tirer la setlist</button><p style="margin:10px 0 0"><small>⏳ Les morceaux des 3 dernières setlists envoyées sont évités.</small></p>`:`<small>Ajoute les morceaux un par un.</small>`}</div>
   ${S.sl.length||!rand?`<div class="card"><h2>Setlist de ${esc(S.me||'?')}</h2>
-  <ol class="sl">${S.sl.map((id,i)=>{const c=cms(id);return `<li><button class="nb ${swapSel===i?'sel':''}" data-a="sw" data-i="${i}" aria-label="Position ${i+1} : toucher pour échanger">${i+1}</button><div class="t">${esc(D.songs[id].t)}${c.slice(0,3).map(x=>`<span class="note">💬 ${esc(x.t)} <small>— ${esc(x.a)}</small></span>`).join('')}</div>${rand?`<button class="ic" data-a="re" data-i="${i}" aria-label="Tirer un autre morceau">🔄</button>`:''}<button class="ic" data-a="ed" data-i="${i}" aria-label="Modifier ce morceau">✏️</button><button class="ic" data-a="rm" data-i="${i}" aria-label="Retirer ce morceau">✕</button></li>`}).join('')}</ol>${S.sl.length>1?'<p style="margin:8px 0 0"><small>⇅ Touche deux numéros pour échanger deux morceaux.</small></p>':''}
+  <ol class="sl">${S.sl.map((id,i)=>{const c=cms(id);return `<li><button class="nb ${swapSel===i?'sel':''}" data-a="sw" data-i="${i}" aria-label="Position ${i+1} : toucher pour échanger">${i+1}</button><div class="t">${esc(D.songs[id].t)}</div>${rand?`<button class="ic" data-a="re" data-i="${i}" aria-label="Tirer un autre morceau">🔄</button>`:''}<button class="ic" data-a="ed" data-i="${i}" aria-label="Modifier ce morceau">✏️</button><button class="ic" data-a="rm" data-i="${i}" aria-label="Retirer ce morceau">✕</button></li>`}).join('')}</ol>${S.sl.length>1?'<p style="margin:8px 0 0"><small>⇅ Touche deux numéros pour échanger deux morceaux.</small></p>':''}
   <button class="ghost" data-a="add">+ Ajouter un morceau</button>
-  ${S.sl.length?`<div class="row" style="margin-top:14px"><button class="big" data-a="tg">Envoyer sur Telegram</button><button class="fit" data-a="copy" aria-label="Copier la setlist" style="padding:16px">📋</button></div>`:''}</div>`:''}`;
+  ${S.sl.length?`<div class="row" style="margin-top:14px"><button class="big" data-a="tg">Envoyer sur Telegram</button><button class="fit" data-a="copy" aria-label="Copier la setlist" style="padding:16px">📋</button></div><button class="ghost" data-a="concert" style="border-style:solid;color:var(--txt)">🎪 Mode concert</button>`:''}</div>`:''}`;
 }
 function vSongs(){
   return `<div class="card"><div class="row"><input type="text" id="ns" placeholder="Nouveau morceau" aria-label="Nouveau morceau"><button class="fit gold" data-a="addS">Ajouter</button></div>
@@ -278,11 +299,22 @@ function vSongs(){
 }
 const cntTxt=()=>{const n=songs().filter(s=>active(s.id)).length;return `${n} morceau${n>1?'x':''}`};
 const visible=()=>songs().filter(s=>s.t.toLowerCase().includes(q.toLowerCase())&&(!tf||s.g[tf]));
-const tagChips=s=>Object.keys(s.g).filter(t=>D.tags[t]).map(t=>`<span class="tg">${esc(D.tags[t].n)}</span>`).join('');
 function listSongs(){
   const r=visible();
   if(!r.length)return '<small>Aucun morceau trouvé.</small>';
-  return r.map(s=>{const n=cms(s.id).length,tg=tagChips(s);return `<div class="item ${active(s.id)?'':'off'}"><label><input type="checkbox" data-a="togS" data-id="${s.id}" ${active(s.id)?'checked':''}><span class="tw"><span class="t">${esc(s.t)}</span>${tg?`<span class="tgs">${tg}</span>`:''}</span></label><button class="ic" data-a="tagm" data-id="${s.id}" aria-label="Tags de ${esc(s.t)}">🏷️</button><button class="ic" data-a="cm" data-id="${s.id}" aria-label="Commentaires de ${esc(s.t)}">💬${n?' '+n:''}</button></div>`}).join('');
+  return r.map(s=>{const n=cms(s.id).length;return `<div class="item ${active(s.id)?'':'off'}"><label><input type="checkbox" data-a="togS" data-id="${s.id}" ${active(s.id)?'checked':''}><span class="t">${esc(s.t)}</span></label><button class="ic" data-a="tagm" data-id="${s.id}" aria-label="Tags de ${esc(s.t)}">🏷️</button><button class="ic" data-a="cm" data-id="${s.id}" aria-label="Commentaires de ${esc(s.t)}">💬${n?' '+n:''}</button></div>`}).join('');
+}
+function statsHtml(){
+  const H=hist(),cnt={},last={},dt=x=>new Date(x).toLocaleDateString('fr-FR');
+  H.forEach(h=>Object.values(h.sl||{}).forEach(id=>{cnt[id]=(cnt[id]||0)+1;if(!last[id]||h.d>last[id])last[id]=h.d}));
+  const all=songs().map(x=>({...x,c:cnt[x.id]||0,l:last[x.id]||0}));
+  if(!H.length)return '<details><summary>📊 Statistiques</summary><p style="margin-top:10px"><small>Pas encore de données : elles se remplissent à chaque setlist envoyée sur Telegram.</small></p></details>';
+  const top=all.filter(x=>x.c).sort((a,b)=>b.c-a.c||b.l-a.l).slice(0,5),old=all.filter(x=>x.c).sort((a,b)=>a.l-b.l).slice(0,5),never=all.filter(x=>!x.c);
+  const li=(a,f)=>`<ul style="margin:4px 0 12px;padding-left:20px">${a.map(f).join('')}</ul>`;
+  return `<details><summary>📊 Statistiques</summary><p style="margin-top:10px"><b>${H.length}</b> setlist${H.length>1?'s':''} envoyée${H.length>1?'s':''}</p>
+  <h2>Les plus jouées</h2>${li(top,x=>`<li>${esc(x.t)} <small>× ${x.c}</small></li>`)}
+  <h2>Pas jouées depuis longtemps</h2>${li(old,x=>`<li>${esc(x.t)} <small>${dt(x.l)}</small></li>`)}
+  <h2>Jamais jouées (${never.length})</h2>${never.length?`<p><small>${never.map(x=>esc(x.t)).join(', ')}</small></p>`:'<p><small>Tout le répertoire est passé au moins une fois 🎉</small></p>'}</details>`;
 }
 function vCfg(){
   return `<div class="card"><h2>Cet appareil</h2><p>Tu es <b>${esc(S.me||'?')}</b></p><button data-a="chg" style="width:100%">Changer d'identité</button></div>
@@ -299,11 +331,13 @@ function vCfg(){
   <div class="card"><h2>Tags</h2>
   <div class="row"><input type="text" id="nt" placeholder="Nouveau tag" aria-label="Nouveau tag"><button class="fit gold" data-a="addT">Ajouter</button></div>
   <div class="chips">${tags().map(t=>`<span class="chip">${esc(t.n)}<button class="ic" data-a="delT" data-id="${t.id}" aria-label="Supprimer le tag ${esc(t.n)}" style="padding:0 0 0 4px;font-size:13px">✕</button></span>`).join('')||'<small>Aucun tag pour l\'instant.</small>'}</div>
-  ${SUG.filter(n=>!D.tags[slug(n)]).length?`<p style="margin:10px 0 0"><small>Suggestions (touche pour ajouter) :</small></p><div class="chips">${SUG.filter(n=>!D.tags[slug(n)]).map(n=>`<button class="chip" data-a="sugT" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}</div>
-  <div class="card"><h2>Données</h2><div class="row"><button data-a="exp">Exporter une sauvegarde</button><button data-a="reset">Réinitialiser cet appareil</button></div><p style="margin-top:10px"><small>Spicy Setlist v${V}</small></p></div>`;
+  </div>
+  <div class="card"><h2>Données</h2><div class="row"><button data-a="exp">Exporter une sauvegarde</button><button data-a="reset">Réinitialiser cet appareil</button></div><p style="margin-top:10px"><small>Spicy Setlist v${V}</small></p></div>
+  <div class="card">${statsHtml()}</div>`;
 }
 
 /* ---------- actions ---------- */
+function setX(b,v){const id=b.dataset.id,k=b.dataset.k,c=D.comments[id][k];if(v){c.x=true;push(`comments/${id}/${k}/x`,'PUT',true)}else{delete c.x;push(`comments/${id}/${k}/x`,'DELETE')}openCm(id);render()}
 function newTag(v){v=(v||'').trim();if(!v)return;const id=slug(v);if(D.tags[id])return toast("Ce tag existe déjà");D.tags[id]={n:v};push('tags/'+id,'PUT',{n:v});render()}
 const A={
   drawWho,drawSet,closeM,
@@ -313,7 +347,6 @@ const A={
   tagm(b){openTg(b.dataset.id)},
   togT(b){const id=b.dataset.id,t=b.dataset.t,s=D.songs[id];s.g=s.g||{};if(s.g[t]){delete s.g[t];push(`songs/${id}/g/${t}`,'DELETE')}else{s.g[t]=true;push(`songs/${id}/g/${t}`,'PUT',true)}openTg(id);render()},
   addT(){newTag($('#nt').value)},
-  sugT(b){newTag(b.dataset.n)},
   delT(b){const id=b.dataset.id;if(confirm(`Supprimer le tag « ${D.tags[id].n} » pour tout le monde ?`)){delete D.tags[id];if(tf===id)tf='';delete S.wt[id];save();push('tags/'+id,'DELETE');render()}},
   wreset(){S.wt={};save();render()},
   mode(b){S.mode=b.dataset.m;save();render()},
@@ -337,6 +370,12 @@ const A={
   cm(b){openCm(b.dataset.id)},
   addC(b){const t=$('#cin').value.trim();if(!t)return;const id=b.dataset.id,k=uid('c'),c={a:S.me||'?',t,d:Date.now()};(D.comments[id]=D.comments[id]||{})[k]=c;push(`comments/${id}/${k}`,'PUT',c);openCm(id);render()},
   delC(b){if(!confirm("Supprimer ce commentaire pour tout le monde ?"))return;const id=b.dataset.id,k=b.dataset.k;delete D.comments[id][k];push(`comments/${id}/${k}`,'DELETE');openCm(id);render()},
+  arcC(b){setX(b,true)},
+  resC(b){setX(b,false)},
+  concert(){openConcert()},
+  cx(){closeConcert()},
+  ccm(){cc.cm=!cc.cm;renderConcert()},
+  cdone(b){const i=+b.dataset.i;cc.done[i]=!cc.done[i];renderConcert()},
   chg(){askMe(true)},
   iam(b){S.me=D.mus[b.dataset.id].n;save();closeM();render()},
   iamNew(){const v=$('#newme').value.trim();if(!v)return;const id=slug(v);if(!D.mus[id]){D.mus[id]={n:v};push('mus/'+id,'PUT',{n:v})}S.me=D.mus[id].n;save();closeM();render()},
@@ -374,6 +413,7 @@ document.addEventListener('input',e=>{
   else if(e.target.dataset.w){const t=e.target.dataset.w,v=+e.target.value;S.wt[t]=v;save();$('#wl-'+t).textContent=WL[v]}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#concert').className==='open')wake()});
 document.addEventListener('toggle',e=>{if(e.target.id==='wt'){S.wtOpen=e.target.open;save()}},true);
 
 (async()=>{
