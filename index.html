@@ -19,6 +19,7 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui
 body{padding:0 14px calc(84px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
 h1{font:900 30px/1 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:-.5px;margin:18px 0 14px;color:var(--gold)}
 h1 span{color:var(--red)}
+h1 img{width:34px;height:34px;border-radius:8px;vertical-align:-8px;margin-left:10px}
 h1::after{content:"";display:block;height:6px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,#ffec00 0 14.3%,#fbb90d 0 28.6%,#e94f1c 0 42.9%,#d9231c 0 57.1%,#14a88c 0 71.4%,#1e71b8 0 85.7%,#394967 0)}
 h2{font-size:15px;margin:0 0 10px;color:var(--dim);font-weight:600}
 p{margin:0 0 10px}
@@ -94,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<h1>Spicy <span>Setlist</span> 🌶️</h1>
+<h1>Spicy <span>Setlist</span><img src="icon-192.png" alt="" width="34" height="34"></h1>
 <main id="app"></main>
 <nav id="nav"></nav>
 <div id="modal"></div>
@@ -102,7 +103,7 @@ summary{cursor:pointer;font-weight:600}
 <div id="toast" role="status"></div>
 
 <script>
-const V='3.1';
+const V='3.2';
 const KEY='spicy-setlist-v2',CK='spicy-cache-v2';
 const MUS="Ruben, Léo, Martin, Arthur, Emily, Capucine, Dionis, Mehdi, Pierre BB86, Pierre Skippy, Ariane, Célestine, Tonino, Mathieu, Paul, Estelle, Erwan";
 const SONGS="Soulfinger, Basket Case, Calif, Bubamara, That's the way, Fire, SpeedDKR, Hot Joe, Seven, Poney, Pastime, Aroun, Don't Stop, Gibbous, Move your body, Brooklyn, Drift Joe, Rasputin, Sweet Dreams, Second, Pipo, Cuzco, Newblood, Crescent, Do watcha wanna, La Musica, Bad Joe, Poupée, Backatown, Sing Sing Sing, Aperomix, Crazy, Kids, Can't take, High in Pompeii, Lone Digger, Reptilia, Peas, Senorita, Aerodynamic, Round One, Carnaval, Dueña, Moves like jagger, Diesel, Influenceur, Bella, Chatroulette, Patron";
